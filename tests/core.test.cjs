@@ -13,3 +13,12 @@ test('reaction pause prevents recipe replacement even if all counters meet their
 test('new patient has no inherited plan, records or fixed medical defaults',()=>{const r=env();assert.equal(r('EggModel.patient().records.length'),0);assert.equal(r('EggModel.patient().assigned'),false);assert.equal(r('EggModel.patient().plan.delayedHours'),'');assert.equal(r('EggModel.patient().id!==EggModel.patient().id'),true);assert.equal(r('EggModel.canHome(EggModel.patient().plan)'),false);});
 test('backup validation rejects cross-app, duplicate IDs, malformed dates and unsafe identifiers',()=>{const r=env();r('var data=EggModel.fresh();EggModel.validate(data)');for(const mutation of ["data.app='em-moloko'","data.patients.push(structuredClone(data.patients[0]))","data.patients[0].dob='2024-02-31'","data.patients[0].id='\" onclick=alert(1)'","data.activePatientId='missing'","data.patients[0].plan.stage='2'"]){r('data=EggModel.fresh()');r(mutation);assert.throws(()=>r('EggModel.validate(data)'));}});
 test('an unresolved reaction cannot be removed merely by editing the pause flag in a backup',()=>{const r=env();r(`var data=EggModel.fresh();data.patients[0].reactionAt=new Date().toISOString();data.patients[0].paused=false;`);assert.throws(()=>r('EggModel.validate(data)'));r('data.patients[0].paused=true');assert.doesNotThrow(()=>r('EggModel.validate(data)'));});
+
+test('report displays validated recipe snapshot fields', () => {
+ const run = env();
+ const actual = run(`const saved = recipeMetrics(recipes[0]);
+   const extra = {step:'legacy step', name:'legacy name', portion:'legacy portion', id:'legacy id'};
+   doctorTable([{...saved, ...extra}]) === doctorTable([saved]) &&
+   proteinRows({...saved, ...extra}) === proteinRows(saved)`);
+ assert.equal(actual, true);
+});
