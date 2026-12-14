@@ -14,6 +14,10 @@ with sync_playwright() as pw:
   p.set_viewport_size({'width':width,'height':844})
   for v in ['today','plan','more','guide','rules','recipes','recipe','doctorTable','entry','diary','report','progress','settings','profile','patients','about','help']:
    p.evaluate('(v)=>render(v)',v)
+   if v=='patients':
+    dialog=p.locator('dialog.family-patients-dialog')
+    assert dialog.is_visible() and dialog.evaluate('el=>el.scrollWidth<=el.clientWidth')
+    dialog.get_by_role('button',name='← Вернуться').click()
    assert not p.evaluate('document.documentElement.scrollWidth>innerWidth'),(v,width)
    assert p.locator('#author-slot img').count()==2,(v,width)
    for img in p.locator('#author-slot img').all():assert img.evaluate('(i)=>i.complete&&i.naturalWidth>0')

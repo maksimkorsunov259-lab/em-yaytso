@@ -33,9 +33,12 @@ with sync_playwright() as pw:
  go('chooseRecipe');p.locator('[data-choose-recipe=EL-21]').click();p.locator('[name=confirmStart]').check();p.locator('#recipe-choice-form button[type=submit]').click();saved()
  assert p.evaluate('progressInfo().full')==0;assert p.evaluate('state.records[0]')==old
  go('entry');p.locator('[data-fraction="1/4"]').click();sel('symptom','symptom');fill('onset','Через 20 минут');fill('note','Сыпь');p.locator('#entry-form button[type=submit]').click();saved();assert p.evaluate('state.paused')
+ go('today')
+ day=p.locator('.family-calendar-day').last
+ assert day.get_attribute('data-status')=='symptom' and day.locator('b').inner_text()=='!'
  go('chooseRecipe');assert p.locator('[data-choose-recipe=EL-22]').is_disabled()
  # Separate patient with empty plan and no inherited reaction pause.
- go('patients');p.locator('[data-go=newPatient]').click();fill('patientName','Боря');fill('dob','2024-03-04');p.locator('#patient-form button[type=submit]').click();saved();assert p.evaluate('state.records.length')==0;assert not p.evaluate('state.paused');assert not p.evaluate('state.assigned')
+ go('patients');p.locator('dialog.family-patients-dialog').get_by_role('button',name='Добавить пациента',exact=True).click();fill('patientName','Боря');fill('dob','2024-03-04');p.locator('#patient-form button[type=submit]').click();saved();assert p.evaluate('state.records.length')==0;assert not p.evaluate('state.paused');assert not p.evaluate('state.assigned')
  go('entry');sel('kind','skip');fill('note','Поездка');p.locator('#entry-form button[type=submit]').click();saved();assert p.evaluate('state.records.length')==1
  go('patients');p.screenshot(path=str(out/'patients.png'),full_page=True);p.locator('[data-patient]:not([disabled])').click();saved();assert p.evaluate('state.name')=='Аня';assert p.evaluate('state.paused');assert p.evaluate('state.records.length')==2
  # Resume only through documented clinical review, restarting the course.
